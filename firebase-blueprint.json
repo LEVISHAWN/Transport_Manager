@@ -1,0 +1,142 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "createdAt"]
+    },
+    "UserRole": {
+      "title": "UserRole",
+      "description": "Role assigned to a user",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "role": { "type": "string", "enum": ["passenger", "conductor", "driver", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "Sacco": {
+      "title": "Sacco",
+      "description": "Transport SACCO",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "createdAt"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Vehicle belonging to a SACCO",
+      "type": "object",
+      "properties": {
+        "saccoId": { "type": "string" },
+        "registrationNumber": { "type": "string" },
+        "capacity": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saccoId", "registrationNumber", "capacity", "createdAt"]
+    },
+    "Trip": {
+      "title": "Trip",
+      "description": "A scheduled trip",
+      "type": "object",
+      "properties": {
+        "vehicleId": { "type": "string" },
+        "saccoId": { "type": "string" },
+        "driverId": { "type": "string" },
+        "conductorId": { "type": "string" },
+        "route": { "type": "string" },
+        "departureTime": { "type": "string", "format": "date-time" },
+        "price": { "type": "number" },
+        "status": { "type": "string", "enum": ["scheduled", "in-progress", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["vehicleId", "saccoId", "route", "departureTime", "price", "status", "createdAt"]
+    },
+    "Ticket": {
+      "title": "Ticket",
+      "description": "Ticket booked by a passenger",
+      "type": "object",
+      "properties": {
+        "tripId": { "type": "string" },
+        "passengerId": { "type": "string" },
+        "seatNumber": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tripId", "passengerId", "status", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "M-Pesa payment for a ticket",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string" },
+        "passengerId": { "type": "string" },
+        "amount": { "type": "number" },
+        "phoneNumber": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "completed", "failed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "passengerId", "amount", "phoneNumber", "status", "createdAt"]
+    },
+    "NextOfKin": {
+      "title": "NextOfKin",
+      "description": "Emergency contact for a user",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "relationship": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "phoneNumber", "relationship", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles collection"
+    },
+    "/user_roles/{userId}": {
+      "schema": { "$ref": "#/entities/UserRole" },
+      "description": "User roles collection"
+    },
+    "/saccos/{saccoId}": {
+      "schema": { "$ref": "#/entities/Sacco" },
+      "description": "SACCOs collection"
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/Vehicle" },
+      "description": "Vehicles collection"
+    },
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/Trip" },
+      "description": "Trips collection"
+    },
+    "/tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/Ticket" },
+      "description": "Tickets collection"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payments collection"
+    },
+    "/next_of_kin/{userId}": {
+      "schema": { "$ref": "#/entities/NextOfKin" },
+      "description": "Next of kin collection"
+    }
+  }
+}

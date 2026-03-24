@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "levimugendi8@gmail.com" && request.auth.token.email_verified == true));
+    }
+    
+    function isConductor() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'conductor';
+    }
+    
+    function isDriver() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'driver';
+    }
+    
+    // Profiles
+    match /profiles/{userId} {
+      allow read: if isAuthenticated(); 
+      allow create: if isOwner(userId) && request.resource.data.uid == userId;
+      allow update: if isOwner(userId) && request.resource.data.uid == userId || (isAuthenticated() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['walletBalance']));
+      allow delete: if isAdmin();
+    }
+    
+    // User Roles
+    match /user_roles/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && request.resource.data.uid == userId && (
+        isAdmin() || isOwner(userId)
+      );
+      allow update: if isAdmin() || isOwner(userId);
+      allow delete: if isAdmin();
+    }
+    
+    // SACCOs
+    match /saccos/{saccoId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    
+    // Vehicles
+    match /vehicles/{vehicleId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+    
+    // Trips
+    match /trips/{tripId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+      allow update: if isAuthenticated() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'bookedSeats']);
+    }
+    
+    // Tickets
+    match /tickets/{ticketId} {
+      allow read: if isAuthenticated() && (
+        isAdmin() || 
+        resource.data.passengerId == request.auth.uid || 
+        isConductor() 
+      );
+      allow create: if isAuthenticated() && request.resource.data.passengerId == request.auth.uid;
+      allow update: if isAuthenticated() && (
+        isAdmin() || 
+        isConductor() || 
+        (resource.data.passengerId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
+      );
+      allow delete: if isAdmin();
+    }
+    
+    // Payments
+    match /payments/{paymentId} {
+      allow read: if isAuthenticated() && (
+        isAdmin() || 
+        resource.data.passengerId == request.auth.uid || 
+        isConductor()
+      );
+      allow create: if isAuthenticated() && request.resource.data.passengerId == request.auth.uid;
+      allow update: if isAuthenticated() && (
+        isAdmin() || 
+        (resource.data.passengerId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'transactionId']))
+      );
+      allow delete: if isAdmin();
+    }
+    
+    // Next of Kin
+    match /next_of_kin/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId) || isAdmin();
+    }
+  }
+}
